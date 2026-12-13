@@ -1,0 +1,25 @@
+<div class="card-bar">
+  {% if project.live %}<small>{% if project.kind == "website" %}Website preview · index.html{% else %}PDF preview · Page 1{% endif %}</small>
+  {% elif item.show_draft %}<span class="badge">Private draft v{{ item.newest }}</span>
+  {% else %}<small>Project details</small>{% endif %}
+  <a class="cta" href="/p/{{ project.pk }}/">Open project →</a>
+</div>
+<div class="card-media" tabindex="0" role="region" aria-label="Project preview">
+  {% if project.live %}
+    {% include 'card-media.html' with side='live' number=project.live fingerprint=project.checksum %}
+  {% elif item.show_draft %}
+    {% include 'card-media.html' with side='draft' number=item.newest fingerprint=item.fingerprint %}
+  {% else %}Nothing live yet{% endif %}
+</div>
+{% if item.role == 'owner' %}
+<details class="card-danger">
+  <summary>Delete project</summary>
+  <form method="post" action="{% url 'delete-project' project.pk %}" class="delete-project" data-name="{{ project.name }}">
+    {% csrf_token %}
+    <input type="hidden" name="revision" value="{{ item.revision }}">
+    <p>This permanently deletes all versions, drafts and release history for everyone. The published link will stop working. This cannot be undone.</p>
+    <label>Type <strong>{{ project.name }}</strong> to confirm<input autocomplete="off" name="confirm" required maxlength="80"></label>
+    <div class="card-bar"><button type="button" class="secondary" data-cancel>Cancel</button><button type="submit">Delete permanently</button></div>
+  </form>
+</details>
+{% endif %}

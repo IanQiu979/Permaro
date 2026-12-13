@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}About{% endblock %}
+{% block content %}
+<section class="story about-lead">
+  <div>
+    <div class="kicker">About Permaro</div>
+    <h1>Plans change.<br><span>Keep the link.</span></h1>
+    <p>A hundred posters are already up when the community walk moves to Sunday. Every QR code points to Saturday’s flyer.</p>
+    <p>With Permaro, the team reviews the new flyer in private. Once they publish, the same code takes everyone to Sunday.</p>
+    <a class="cta" href="/overview/#demo">Try both demos <span aria-hidden="true">↗</span></a>
+  </div>
+  <figure class="walk-print" aria-label="Sample community walk flyer updated from Saturday to Sunday at the same link">
+    <div class="old-print"><span>v1 &nbsp; / &nbsp; Saturday</span><span>Previous</span></div>
+    <div class="new-print">
+      <div class="print-line"><span>City trails &nbsp; / &nbsp; 03</span><span>● Live v2</span></div>
+      <strong>Community Walk<br>Sunday</strong>
+      <div class="print-line"><span>15 March</span><span>09:00 · South gate</span></div>
+      {% include "landscape.html" %}
+      <div class="print-stub"><span>/community-walk</span><b>Same link</b></div>
+    </div>
+  </figure>
+</section>
+<section class="chapter split about-process">
+  <div><div class="kicker">The release gate</div><h2>Two decisions.<br>One link.</h2></div>
+  <div>
+    <h3>01 &nbsp; Approve a version</h3>
+    <p>Owners and editors stage changes privately. They and reviewers can approve an exact PDF or every file and path in a static website. Owners can require a different reviewer.</p>
+    <h3>02 &nbsp; Publish when ready</h3>
+    <p>Only owners, editors and publishers can publish. Permaro checks the content against the approval. If it changed, the old version stays live and release history explains why.</p>
+    <p>The link works after the first publication. Anyone with it can forward it. People still need to check the content for accuracy and safety.</p>
+  </div>
+</section>
+<section class="chapter about-formats">
+  <div>{% include "format-icon.html" with kind="pdf" %}<h3>PDF</h3>
+    <p>Replace an imported PDF to make changes. Compare pages side by side and download the draft for review.</p></div>
+  <div>{% include "format-icon.html" with kind="website" %}<h3>Static website</h3>
+    <p>Edit index.html or replace the folder. Use HTML, CSS and supported local images. Scripts, builds and backend hosting are unsupported.</p></div>
+</section>
+<section class="chapter split"><h2>Invite-only beta.</h2><div><p>Ask your beta operator for an account. Already invited?</p><a class="secondary" href="/login/">Sign in <span aria-hidden="true">↗</span></a></div></section>
+{% endblock %}

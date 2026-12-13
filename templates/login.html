@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<section class="signin">
+  <div class="signin-art">{% include "gate.html" %}</div>
+  <div class="credentials">
+    <div class="kicker"><i></i>Invite-only beta</div>
+    <h1>Sign in<span>.</span></h1>
+    <p>Review PDFs and static websites with your team. Approved drafts stay private until publication.</p>
+    <form method="post" class="vertical">
+      {% csrf_token %}
+      {{ form.as_div }}
+      <button>Sign in <span aria-hidden="true">→</span></button>
+    </form>
+    <p class="note">Need an account? Ask the beta operator for access.</p>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<section class="error-view">
+  <h1>{{ heading }}</h1>
+  <p>{{ explanation }}</p>
+  <a class="cta" href="/">{% if request.user.is_authenticated %}Back to projects{% else %}Return home{% endif %}</a>
+</section>
+{% endblock %}

@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% block title %}{{ p.name }}{% endblock %}
+{% block extra_head %}
+{% if website %}<script defer src="/design/website.js"></script>{% endif %}
+<link rel="stylesheet" href="/design/preview.css">
+<script defer src="/design/preview.js"></script>
+{% endblock %}
+{% block content %}
+<div class="crumb">
+  <a href="/">Projects</a><span>/</span><h1>{{ p.name }}</h1><span class="badge">{{ m.role|capfirst }}</span>
+  {% if website %}<span class="badge">Static website</span>{% else %}<span class="badge">PDF</span>{% endif %}
+</div>
+{% if event %}
+  <div role="status" class="notice {{ event.result }}">
+    <strong>{% if event.result == 'Blocked' and event.action == 'publish' %}Publish blocked{% else %}{{ event.result }}{% if event.result == 'Approved' or event.result == 'Published' %} v{{ event.number }}{% endif %}{% endif %}</strong>
+    {% if event.result == 'Approved' %}The draft is still private until publication.
+    {% elif event.result == "Published" %}The permanent link now serves this version.
+    {% else %}{{ event.reason }}{% endif %}
+    {% if event.result == 'Blocked' and event.action == 'publish' %}
+      {% if event.live %}v{{ event.live }} stayed live.{% else %}No version went live.{% endif %}
+    {% endif %}
+  </div>
+{% endif %}
+<section class="panel live{% if p.live %} active{% endif %}" aria-labelledby="live">
+  <div class="bar live-head">
+    <div class="bar">
+      <h2 id="live">Live now</h2>
+      {% if p.live %}<span class="badge Published">v{{ p.live }}</span>{% endif %}
+    </div>
+    <div class="actions">
+      <code id="permalink" hidden>{{ link }}</code>
+      {% if p.live and website %}<a href="{{ link }}" target="_blank" rel="noopener">Open website ↗</a>
+      {% elif p.live %}<a href="{{ link }}" aria-label="Download live PDF"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v11m-5-5 5 5 5-5M3 13v4h14v-4"/></svg>Download</a>{% endif %}
+      <button id="copy-link"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 12 4-4M6 9l-2 2a4 4 0 0 0 6 6l3-3M14 11l2-2a4 4 0 0 0-6-6L7 6"/></svg><span>Copy link</span></button>
+    </div>
+  </div>
+  {% if website and p.live %}
+    {% if live_error %}<p class="note">Live snapshot unavailable.</p>{% else %}
+    {% include "site-frame.html" with side="live" number=p.live fingerprint=p.checksum files=live_files %}
+    {% if 'upload' in can %}{% include "site-editor.html" %}{% endif %}
+    {% endif %}
+    <p class="permission">Anyone with the link can view this static website and forward the link.</p>
+  {% elif p.live %}
+    <div id="viewer-slot">
+      <div id="reader">
+        <div class="tools" role="group" aria-label="Live PDF controls">
+          <strong>Live v{{ p.live }}</strong>
+          <div class="controls">
+            <button id="back-page" aria-label="Previous live page" disabled>‹</button>
+            <span id="position" aria-live="polite">Page 1</span>
+            <button id="forward-page" aria-label="Next live page" disabled>›</button>
+            <span class="divider"></span>
+            <button id="smaller" aria-label="Zoom out">−</button>
+            <button id="scale" aria-label="Reset zoom">100%</button>
+            <button id="larger" aria-label="Zoom in">+</button>
+          </div>
+          <button id="expand" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5"/></svg><span>Expand</span></button>
+        </div>
+        {% include "preview.html" with side="live" number=p.live fingerprint=p.checksum %}
+      </div>
+    </div>
+    <dialog id="expanded" aria-label="Live PDF v{{ p.live }}"></dialog>
+    <p class="permission">Anyone with the link can download this PDF and forward the link.</p>
+  {% else %}
+    <div class="empty-release">{% include "format-icon.html" with kind=p.kind %}<h3>Nothing live yet</h3><p>{% if website %}Stage a static folder with index.html at the root.{% else %}Stage a PDF for review.{% endif %} The permanent link works after the first publish.</p></div>
+  {% endif %}
+</section>
+<div class="release-grid">
+  <section class="panel draft{% if v.signature %} signed{% endif %}" aria-labelledby="draft">
+    <div class="bar">
+      <h2 id="draft">Private draft</h2>
+      <span class="badge">{% if v.signature %}Approved{% elif v %}Needs review{% else %}No draft{% endif %}</span>
+      {% if not website and v and p.live and 'review' in can %}<button class="quiet" id="compare" aria-haspopup="dialog" aria-controls="comparison" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="3" width="16" height="14" rx="2"/><path d="M10 3v14"/></svg>Compare with live</button>{% endif %}
+    </div>
+    {% if v %}
+      <div class="file document">{% include "format-icon.html" with kind=p.kind %}<div>
+        <h3>v{{ v.number }} · {{ v.name }}</h3>
+        <p>Uploaded by {{ v.uploader }}{% if v.reviewer %} · Approved by {{ v.reviewer }}{% endif %}</p></div>
+      </div>
+      <details class="hash"><summary>SHA-256 fingerprint</summary><code>{{ v.digest }}</code></details>
+      {% if 'review' in can %}
+        {% if draft_error %}<p class="note">Website files changed. Preview unavailable for this snapshot.</p>
+        {% elif website %}{% include "site-frame.html" with side="draft" number=v.number fingerprint=v.digest files=draft_files %}
+        {% else %}{% include "preview.html" with side="draft" number=v.number fingerprint=v.digest %}{% endif %}
+      {% else %}
+        <p class="note">Review access is required to see this draft.</p>
+      {% endif %}
+      {% if v.signature %}
+        {% if 'publish' not in can %}<p class="next">Approved, still private. A publisher needs to publish v{{ v.number }}.</p>{% endif %}
+      {% elif p.separate and v.uploader == request.user %}
+        <p class="next">Another reviewer must approve your upload before publication.</p>
+      {% elif 'review' in can %}
+        <p class="next">{% if website %}{% if reviewed %}You reviewed v{{ v.number }}. Approve it when ready. Approval keeps it private.{% else %}Check the pages and file list. Mark this version as reviewed before approving it.{% endif %}{% else %}Download the PDF, open it locally, then approve this version.{% endif %}</p>
+      {% else %}
+        <p class="next">Wait for a reviewer to approve v{{ v.number }} before publishing.</p>
+      {% endif %}
+      {% if 'publish' in can %}
+        <p class="next">{% if v.signature %}Approved, still private. {% else %}Approval required. {% endif %}Publish v{{ v.number }} will {% if p.live %}replace live v{{ p.live }} at the same link.{% else %}make the link available.{% endif %}</p>
+      {% endif %}
+      <div class="actions">
+        {% if 'review' in can %}
+          {% if not website or not reviewed %}
+          <form method="post" action="review/" class="review-action">{% include "fields.html" %}
+            <button {% if v.signature or p.separate and v.uploader == request.user %}class="quiet"{% endif %}>{% if website %}Mark as reviewed{% else %}Download for review{% endif %}</button>
+          </form>
+          {% endif %}
+          {% if not v.signature %}
+            {% if not p.separate or v.uploader != request.user %}
+              <form method="post" action="approve/" class="approve-action">{% include "fields.html" %}<button {% if not reviewed %}class="quiet"{% endif %}>Approve v{{ v.number }}</button></form>
+            {% endif %}
+          {% endif %}
+        {% endif %}
+        {% if 'publish' in can %}
+          <form method="post" action="publish/">{% include "fields.html" %}<button {% if not v.signature %}class="quiet"{% endif %}>Publish v{{ v.number }}</button></form>
+        {% endif %}
+      </div>
+      <p class="note">{% if 'review' in can %}{% if website %}Approval covers every file and its path. Scripts and external resources are disabled.{% else %}Approval verifies the version. It cannot confirm PDF safety.{% endif %} {% endif %}{% if 'publish' in can %}Anyone can forward the published link.{% endif %}</p>
+    {% endif %}
+    {% if 'upload' in can %}
+      {% if v %}<details class="replace"><summary>Replace private draft</summary><p>A new upload replaces this draft and needs its own approval.</p>{% else %}<h3>Stage an update</h3><p>Your {% if website %}website{% else %}PDF{% endif %} stays private until approved and published.</p>{% endif %}
+      <form class="vertical" method="post" enctype="multipart/form-data" action="upload/">
+        {% include "fields.html" %}
+        {% if website %}
+        <label>Website folder · index.html at the root<input type="file" name="site" webkitdirectory multiple required></label>
+        <small>HTML and CSS up to 1 MiB each, plus PNG, JPG, GIF and WebP. Up to 100 files and 10 MiB total. No scripts or builds.</small>
+        <div id="site-paths" hidden></div><small id="folder-count" aria-live="polite"></small>
+        <button>Upload website</button>
+        {% else %}
+        <label>Unencrypted PDF · 10 MiB maximum<input type="file" accept=".pdf,application/pdf" name="pdf" required></label>
+        <button>Upload PDF</button>{% endif %}
+      </form>
+      {% if v %}</details>{% endif %}
+    {% elif not v %}<h3>Waiting for the next upload</h3>{% endif %}
+    {% if not website and 'upload' in can %}<p class="edit-hint">To make edits, update the PDF in your own tool and upload a replacement.</p>{% endif %}
+  </section>
+  <section class="panel details">
+    <h2>Release details</h2>
+    {% if draft_files %}<details open class="bundle"><summary>Private v{{ v.number }} · {{ draft_files|length }} files</summary>{% for path in draft_files %}<code>{{ path }}</code>{% endfor %}</details>{% endif %}
+    {% if live_files %}<details open class="bundle"><summary>Live v{{ p.live }} · {{ live_files|length }} files</summary>{% for path in live_files %}<code>{{ path }}</code>{% endfor %}</details>{% endif %}
+    {% if p.live %}
+      <dl>
+        <dt>Live version</dt><dd>v{{ p.live }}</dd>
+        {% if approval %}<dt>Approved by</dt><dd>{{ approval.actor }}<time datetime="{{ approval.at|date:'c' }}">{{ approval.at|date:"j M Y · H:i" }}</time></dd>{% endif %}
+        {% if publication %}<dt>Published by</dt><dd>{{ publication.actor }}<time datetime="{{ publication.at|date:'c' }}">{{ publication.at|date:"j M Y · H:i" }}</time></dd>{% endif %}
+      </dl>
+      <small>Bangkok time</small>
+      <details class="live-hash"><summary>SHA-256 fingerprint</summary><code>{{ p.checksum }}</code></details>
+    {% else %}<p>Approval and publication details will appear here after your first release.</p>{% endif %}
+  </section>
+</div>
+{% if not website and v and p.live and 'review' in can %}{% include "comparison.html" %}{% endif %}
+<div class="workspace records">
+
+  <section class="history" id="history">
+    <div class="bar"><h2>Release history</h2><small>Bangkok time · newest first</small></div>
+    <div role="list">
+    {% for e in events %}
+      <div class="entry" data-result="{{ e.result }}" role="listitem">
+        <time datetime="{{ e.at|date:'c' }}">{{ e.at|date:"j M Y · H:i:s" }}</time>
+        <div><strong>{{ e.actor }} · {{ e.action }}{% if e.number %} v{{ e.number }}{% endif %}</strong>
+          <small class="reason">{{ e.reason }}{% if e.live %} <span class="history-live">Live v{{ e.live }}</span>{% endif %}</small></div>
+        <span class="badge {{ e.result }}">{{ e.result }}</span>
+      </div>
+    {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

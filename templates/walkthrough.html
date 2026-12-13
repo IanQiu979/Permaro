@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Quick Edit demo{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="/design/quick-edit/flyer.css">{% endblock %}
+{% block content %}
+<section id="demo" class="tour-page" aria-labelledby="try-title">
+  <div class="bar try-head">
+    <div><h1 id="try-title">Quick Edit demo</h1>
+      <p>Sample walkthrough · One flyer, one link. Nothing gets published outside your browser.</p>
+    </div>
+    <button class="quiet reset" type="button">↺ &nbsp;Reset</button>
+  </div>
+  <noscript>Enable JavaScript to try this sample.</noscript>
+  <article class="walkthrough" hidden>
+    <div class="bar tour-tools">
+      <strong id="tour-mode">Quick Edit</strong>
+      <span class="badge" id="tour-state"></span>
+      <div class="bar tour-progress"><span id="step-name"></span><progress max="4" value="1" aria-label="Walkthrough progress"></progress></div>
+    </div>
+    <div class="tour-grid">
+      <div class="artboard">
+        <div class="tour-tabs" role="group" aria-label="Compare versions">
+          <button data-show="live" aria-pressed="false">Live · v1</button>
+          <button data-show="draft" aria-pressed="true">Draft · v2</button>
+        </div>
+        <div class="flyers" data-showing="draft">
+          <div id="old-copy"><strong>Live now · v1</strong><div id="original"></div></div>
+          <div id="new-copy"><strong>Private draft · v2</strong><div id="canvas"></div></div>
+        </div>
+      </div>
+      <div class="tour-side">
+        <div class="tour-instruction">
+          <div role="status" aria-atomic="true">
+            <h3 id="tour-heading"></h3>
+            <p id="tour-help"></p>
+          </div>
+          <button id="example" class="quiet"></button>
+          <div id="edit-actions"></div>
+        </div>
+        <div class="tour-live">
+          <div class="bar"><strong>Live now</strong><span class="badge Published" id="tour-version">v1</span></div>
+          <p id="live-title">Community Walk: Saturday</p>
+          <button class="sampleLink" aria-label="Preview live sample PDF">/community-walk.pdf ↗</button>
+        </div>
+      </div>
+    </div>
+  <dialog class="sample-reader"><form method="dialog"><button>Close</button></form><div id="sample-flyer"></div></dialog></article>
+</section>
+
+<p>Want to edit more than the date? <a href="{% url 'quick-edit-demo' %}#editor">Open the sample editor ↗</a></p>
+
+<script src="/design/quick-edit/flyer.js" defer></script>
+<script src="/design/walkthrough.js" defer></script>
+{% endblock %}

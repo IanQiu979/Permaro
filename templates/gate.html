@@ -1,0 +1,58 @@
+<svg class="sculpture dual-gate" viewBox="0 0 640 510" fill="none" role="img" aria-label="A private PDF and a static website pass through one approval gate. Only Publish makes the approved versions live.">
+  <defs>
+    <radialGradient id="aura"><stop stop-color="#7effc2" stop-opacity=".24"/><stop offset="1" stop-color="#528e7e" stop-opacity="0"/></radialGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="#f0fff7"/><stop offset=".5" stop-color="#a7e4c7"/><stop offset="1" stop-color="#4d9981"/></linearGradient>
+    <linearGradient id="graphite" x1="0" y1="0" x2="1" y2=".8"><stop stop-color="#3d4a49"/><stop offset="1" stop-color="#101819"/></linearGradient>
+    <linearGradient id="ray" gradientUnits="userSpaceOnUse" x1="301" y1="6" x2="301" y2="416"><stop stop-color="#9dffd2" stop-opacity="0"/><stop offset=".22" stop-color="#a2f8d1"/><stop offset=".55" stop-color="#fff"/><stop offset=".82" stop-color="#a2f8d1"/><stop offset="1" stop-color="#9dffd2" stop-opacity="0"/></linearGradient>
+    <pattern id="mesh" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".75" fill="#fff" opacity=".26"/></pattern>
+    <filter id="bloom" filterUnits="userSpaceOnUse" x="260" y="0" width="90" height="425"><feGaussianBlur stdDeviation="7"/></filter>
+    <path id="paper" d="M0 12Q0 0 12 0H122L172 50V214Q172 226 160 226H12Q0 226 0 214Z"/>
+    <g id="pair-art" stroke-width="1.6" stroke-linejoin="round">
+      <g transform="translate(12 15) rotate(-8 80 115)">
+        <use href="#paper" stroke="currentColor" fill="inherit"/>
+        <use href="#paper" fill="url(#mesh)"/>
+        <path d="M122 0V40Q122 50 132 50H172" stroke="currentColor" fill="#fff" fill-opacity=".16"/>
+        <text x="21" y="69" font-family="Helvetica Neue, Arial" font-size="38" font-weight="700" letter-spacing="-2" fill="currentColor">PDF</text>
+        <path d="M24 97H146M24 114H128M24 131H146M24 148H100" stroke="currentColor" stroke-width="5" opacity=".55"/>
+        <path d="M24 191h5m4 0h2m6 0h3m4 0h8m5 0h3m9 0h2" stroke="currentColor" stroke-width="17"/>
+      </g>
+      <g transform="translate(75 150) skewY(-6)">
+        <rect x="0" y="6" width="210" height="153" rx="14" fill="#0b1515" stroke="currentColor" stroke-opacity=".5"/>
+        <rect width="210" height="153" rx="14" stroke="currentColor"/>
+        <path d="M0 33H210" stroke="currentColor" opacity=".65"/>
+        <g fill="currentColor"><circle cx="16" cy="17" r="3"/><circle cx="28" cy="17" r="3"/><circle cx="40" cy="17" r="3"/>
+        <rect x="64" y="12" width="126" height="9" rx="4" opacity=".2"/>
+        <rect x="17" y="51" width="80" height="84" rx="5" opacity=".15"/>
+        <circle cx="73" cy="76" r="12"/>
+        <path d="M17 105 44 84 66 108 83 95 97 105V130Q97 135 92 135H22Q17 135 17 130Z" opacity=".8"/>
+        <path d="M114 60H191V68H114ZM114 81H184V85H114ZM114 93H172V97H114Z"/>
+        <rect x="114" y="114" width="46" height="16" rx="4"/></g>
+      </g>
+    </g>
+  </defs>
+  <ellipse cx="349" cy="232" rx="310" ry="225" fill="url(#aura)"/>
+  <g id="dust" fill="#bfffe3" opacity=".52"></g>
+  <g stroke="#8fc6ae" stroke-dasharray="3 8" opacity=".35"><path d="M18 194H626M18 275H626"/></g>
+  <g transform="translate(54 123) scale(.76)">
+    <use href="#pair-art" color="#94a9a3" fill="url(#graphite)"/>
+  </g>
+  <g class="gate-beam">
+    <path d="M301 6L301.1 416" stroke="url(#ray)" stroke-width="16" filter="url(#bloom)"/>
+    <path d="M301 6L301.1 416" stroke="url(#ray)" stroke-width="3"/>
+    <circle cx="301" cy="236" r="22" fill="#162d24" stroke="#b5ffdb" stroke-width="2"/>
+    <path d="m292 236 6 6 12-13" stroke="#c1ffe3" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g transform="translate(350 69)">
+    <g class="gate-output"><use href="#pair-art" color="#124537" fill="url(#glass)"/>
+      <circle cx="206" cy="89" r="34" fill="#b3ffda" stroke="#113b2d" stroke-width="4"/>
+      <path d="m192 89 10 10 19-21" stroke="#12372b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+  <g font-family="Helvetica Neue,Arial,sans-serif" font-size="20" font-weight="500" text-anchor="middle">
+    <text x="106" y="454" fill="#c7d0cf">Private</text>
+    <path d="M155 447h73m-7-6 7 6-7 6M375 447h91m-7-6 7 6-7 6" stroke="#7f948b" stroke-width="2"/>
+    <g class="gate-publish"><rect x="241" y="424" width="120" height="46" rx="11" fill="#18362c" stroke="#74c29f"/>
+    <text x="301" y="454" fill="#c2ffe2">Publish</text></g>
+    <g class="gate-live"><circle cx="500" cy="447" r="5" fill="#97eec2"/><text x="538" y="454" fill="#a7e4c7">Live</text></g>
+  </g>
+</svg>

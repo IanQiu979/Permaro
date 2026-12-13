@@ -1,0 +1,10 @@
+<div class="web-view">
+  <div class="web-bar">
+    <span>{{ side|capfirst }} v{{ number }}</span>
+    <select aria-label="{{ side|capfirst }} page">
+      <option value="{% url 'site-frame' p.pk side number fingerprint 'index.html' %}">index.html</option>
+      {% for path in files %}{% if path != 'index.html' and path|lower|slice:'-5:' == '.html' %}<option value="{% url 'site-frame' p.pk side number fingerprint path %}">{{ path }}</option>{% endif %}{% endfor %}
+    </select>
+  </div>
+  <iframe sandbox referrerpolicy="no-referrer" title="{{ side|capfirst }} website v{{ number }}" src="{% url 'site-frame' p.pk side number fingerprint 'index.html' %}"></iframe>
+</div>

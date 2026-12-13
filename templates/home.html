@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Projects{% endblock %}
+{% block content %}
+<div class="page-intro">
+  <div class="bar"><h1>Projects</h1><a href="#new" class="jump">New project ↓</a></div>
+  <p>Manage private drafts and published versions. Each project keeps one link.</p>
+</div>
+<div class="workspace index-grid">
+  <section aria-label="Your projects" class="directory">
+    {% if teams %}<div class="directory-head label"><span>Project</span><span>Your role</span><span>Release</span></div>{% endif %}
+    {% for item in teams %}
+      <div class="project-entry">
+      <div class="entry-heading">
+      <a class="row" href="/p/{{ item.project_id }}/">
+        <div class="project-name">{% include "format-icon.html" with kind=item.project.kind %}<div><strong>{{ item.project.name }}</strong><small class="project-id">{% if item.project.kind == 'website' %}Static website{% else %}PDF{% endif %} · #{{ item.project_id }}</small></div></div>
+        <span class="role">{{ item.role|capfirst }}</span>
+        {% if item.project.live %}<span class="badge Published">Live v{{ item.project.live }}</span>
+        {% else %}<span class="badge">Unpublished</span>{% endif %}
+      </a>
+      <button type="button" class="more-project" aria-expanded="false" aria-controls="preview-{{ item.project_id }}" aria-label="Project details for {{ item.project.name }}">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      </div>
+      <div class="entry-preview" id="preview-{{ item.project_id }}" hidden></div>
+      <template>{% include "project-card.html" with project=item.project %}</template>
+      </div>
+    {% empty %}
+      <div class="empty">{% include "file.html" %}<h2>No projects yet</h2><p>Choose PDF or Static website to stage your first private draft. Joining a team? Give the project owner your username, <strong>{{ request.user }}</strong>.</p></div>
+    {% endfor %}
+    <div class="samples-entry">Explore a sample PDF without changing a project. {% include "quick-edit-link.html" %}</div>
+  </section>
+  <section class="panel creation" id="new" tabindex="-1">
+    <h2>New project</h2>
+    <p>The link works after your first publish. Anyone with the link can forward it.</p>
+    <form method="post" class="vertical">
+      {% csrf_token %}
+      <fieldset class="types">
+        <legend>Project type</legend>
+        <label><input type="radio" name="kind" value="pdf" checked>{% include "format-icon.html" with kind="pdf" %}<span><b>PDF</b><small>One downloadable file</small></span></label>
+        <label><input type="radio" name="kind" value="website">{% include "format-icon.html" with kind="website" %}<span><b>Static website</b><small>A folder with index.html</small></span></label>
+      </fieldset>
+      <small class="site-help">HTML, CSS and local images only. No scripts. Edit index.html after publication.</small>
+      <small class="pdf-help">Upload a replacement for edits. Imported PDFs cannot be edited directly.</small>
+      <label>Project name<input name="name" placeholder="Community walk" maxlength="80" required pattern=".*\S.*" title="Enter a name with at least one non-space character."></label>
+      <button><span aria-hidden="true">＋</span> Create project</button>
+    </form>
+  </section>
+</div>
+<script>
+document.querySelectorAll('.project-entry').forEach(entry => {
+  const button = entry.querySelector('.more-project');
+  const card = entry.querySelector('.entry-preview');
+  let timer, manual = false;
+
+  function expand() {
+    if (!card.hidden) return;
+    card.replaceChildren(entry.querySelector('template').content.cloneNode(true));
+    card.hidden = false;
+    button.setAttribute('aria-expanded', 'true');
+    const image = card.querySelector('img');
+    if (image) image.onerror = () => image.replaceWith('Preview unavailable. Open the project to check this version.');
+    const form = card.querySelector('.delete-project');
+    if (!form) return;
+    const confirm = form.elements.confirm;
+    form.querySelector('[data-cancel]').onclick = () => {
+      form.reset();
+      confirm.setCustomValidity('');
+      form.parentElement.open = false;
+      form.previousElementSibling.focus();
+    };
+    confirm.oninput = () => confirm.setCustomValidity('');
+    form.onsubmit = event => {
+      if (confirm.value !== form.dataset.name) {
+        event.preventDefault();
+        confirm.setCustomValidity('Enter the exact project name.');
+        confirm.reportValidity();
+      }
+    };
+  }
+
+  function collapse() {
+    clearTimeout(timer);
+    manual = false;
+    button.setAttribute('aria-expanded', 'false');
+    card.hidden = true;
+    card.replaceChildren();
+  }
+
+  entry.onpointerenter = event => {
+    if (event.pointerType !== 'mouse') return;
+    clearTimeout(timer);
+    timer = setTimeout(expand, 180);
+  };
+  entry.onpointerleave = event => {
+    if (event.pointerType !== 'mouse') return;
+    clearTimeout(timer);
+    if (!manual && !entry.matches(':focus-within')) timer = setTimeout(collapse, 140);
+  };
+  entry.onfocusout = () => queueMicrotask(() => {
+    if (!manual && !entry.matches(':focus-within, :hover')) collapse();
+  });
+  button.onclick = () => {
+    clearTimeout(timer);
+    if (!card.hidden) return collapse();
+    manual = true;
+    expand();
+  };
+  entry.onkeydown = event => {
+    if (event.key === 'Escape' && !card.hidden) {
+      button.focus({preventScroll:true});
+      collapse();
+    }
+  };
+});
+</script>
+{% endblock %}

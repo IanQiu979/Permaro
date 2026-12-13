@@ -1,0 +1,85 @@
+(() => {
+  const form = document.getElementById("edit-photo");
+  const get = id => document.getElementById(id);
+  const file = get("photo-file");
+  const preview = form.querySelector("img");
+  const status = get("photo-status");
+  const hint = status.textContent;
+  const remove = get("remove-photo");
+  const choose = get("choose-photo");
+  const confirm = get("photo-confirm");
+  let saved = preview.getAttribute("src");
+  let pending;
+
+  function display(img, src) {
+    img.hidden = !src;
+    if (src) img.src = src;
+    else img.removeAttribute("src");
+  }
+  function reset(message) {
+    pending = null;
+    display(preview, saved);
+    remove.hidden = !saved;
+    choose.parentElement.hidden = false;
+    confirm.hidden = true;
+    status.textContent = message;
+  }
+  function stage(data, src, message) {
+    pending = data;
+    display(preview, src);
+    choose.parentElement.hidden = true;
+    confirm.hidden = false;
+    confirm.firstElementChild.textContent = src ? "Save photo" : "Confirm removal";
+    status.textContent = message;
+    confirm.firstElementChild.focus();
+  }
+  choose.onclick = () => file.click();
+  get("cancel-photo").onclick = () => { reset(hint); choose.focus(); };
+  remove.onclick = () => stage("remove", null, "Restore the default icon across all projects?");
+  file.onchange = async () => {
+    const image = file.files[0];
+    file.value = "";
+    if (!image) return;
+    if (image.size > 5 * 1024 * 1024 || !["image/jpeg","image/png","image/webp"].includes(image.type))
+      return reset("Choose a JPG, PNG or WebP up to 5 MiB.");
+    choose.disabled = remove.disabled = true;
+    let bitmap;
+    try {
+      bitmap = await createImageBitmap(image);
+      const side = Math.min(bitmap.width, bitmap.height);
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 192;
+      const ctx = canvas.getContext("2d");
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(bitmap, (bitmap.width-side)/2, (bitmap.height-side)/2, side, side, 0, 0, 192, 192);
+      stage(ctx.getImageData(0,0,192,192).data, canvas.toDataURL(), "Preview · Applies to all your projects.");
+    } catch {
+      reset("Couldn’t read that image. Choose another photo.");
+    } finally {
+      bitmap?.close();
+      choose.disabled = remove.disabled = false;
+    }
+  };
+  form.onsubmit = async event => {
+    event.preventDefault();
+    if (!pending) return;
+    for (const button of confirm.children) button.disabled = true;
+    status.textContent = "Saving…";
+    try {
+      const response = await fetch(form.action, {
+        method: "POST", body: pending, redirect: "error",
+        headers: {"Content-Type": "application/octet-stream", "X-CSRFToken": form.elements.csrfmiddlewaretoken.value}
+      });
+      if (!response.ok) throw new Error();
+      const {photo} = await response.json();
+      saved = photo ? "data:image/png;base64," + photo : null;
+      document.querySelectorAll(".account-photo img").forEach(img => display(img, saved));
+      reset(photo ? "Photo saved." : "Photo removed.");
+      choose.focus();
+    } catch {
+      status.textContent = "Couldn’t save. Check your connection or sign in again.";
+    } finally {
+      for (const button of confirm.children) button.disabled = false;
+    }
+  };
+})();

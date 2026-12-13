@@ -1,0 +1,59 @@
+<article class="trial" id="{{ kind }}-trial" data-kind="{{ kind }}" aria-labelledby="{{ kind }}-title">
+  <div class="trial-top">
+    <div><div class="kicker">{% if kind == 'pdf' %}PDF · Sample{% else %}Static website · Sample{% endif %}</div>
+      <h3 id="{{ kind }}-title">Try a {% if kind == 'pdf' %}PDF{% else %}website{% endif %} release</h3>
+    </div>
+    <button type="button" class="reset quiet" aria-label="Reset {{ kind|upper }} demo"><span aria-hidden="true">↺</span> Reset</button>
+  </div>
+  <div class="trial-progress"><span>Stage</span><span>Review</span><span>Approve</span><span>Publish</span></div>
+  {% if kind == "website" %}
+    <div class="trial-source">
+      <label for="sample-heading">index.html</label>
+      <div><span>&lt;h1&gt;</span>Community Walk:
+        <select id="sample-heading" aria-label="Day in index.html"><option>Saturday</option><option>Sunday</option></select><span>&lt;/h1&gt;</span>
+      </div>
+    </div>
+  {% else %}
+    <div class="trial-file">
+      <span>Replacement PDF</span>
+      <strong>community-walk-v2.pdf</strong>
+      <button type="button" class="quiet compare-sample">Compare with live</button>
+    </div>
+  {% endif %}
+  <div class="trial-panes">
+    <div class="reader-side">
+      <div class="mini-heading"><b>Live now</b><span>v1</span></div>
+      {% if kind == "pdf" %}<img src="/design/guides/v1-1.png" alt="Saturday, live PDF page 1">{% else %}{% include "sample-site.html" with day="Saturday" %}{% endif %}
+    </div>
+    <div class="team-side">
+      <div class="mini-heading"><b>Private draft</b><span>Preview</span></div>
+      {% if kind == "pdf" %}<img src="/design/guides/v2-1.png" alt="Sunday, replacement PDF page 1">{% else %}{% include "sample-site.html" with day="Saturday" %}{% endif %}
+    </div>
+  </div>
+  <div class="trial-link"><span>Sample link</span>
+    <button class="sampleLink" type="button">{% if kind == "pdf" %}/community-walk.pdf ↗{% else %}/community-walk/ ↗{% endif %}</button>
+  </div>
+  <div class="trial-footer">
+    <p class="verdict" role="status" aria-atomic="true"></p>
+    <button type="button" class="advance">Start</button>
+  </div>
+  {% if kind == "pdf" %}
+  <dialog class="trial-compare" aria-label="Compare sample PDF versions">
+    <div class="trial-top"><h3>Compare with live</h3><button type="button" class="quiet close-trial">Close</button></div>
+    <div class="trial-paging"><button class="quiet previous" aria-label="Previous sample page">‹</button><span aria-live="polite">Page 1 of 3</span><button class="quiet following" aria-label="Next sample page">›</button></div>
+    <div class="trial-panes">
+      <div><div class="mini-heading"><b>Live now</b> v1</div><img alt="Live PDF"><p hidden>No matching page</p></div>
+      <div><div class="mini-heading"><b>Private draft</b> v2</div><img alt="Draft PDF"></div>
+    </div>
+  </dialog>
+  <dialog class="sample-reader">
+    <form method="dialog"><strong></strong><button class="quiet">Close</button></form>
+    <div class="sample-pages"></div>
+  </dialog>
+  {% else %}
+  <dialog class="trial-site" aria-label="Published sample website">
+    <div class="trial-top"><code>/community-walk/</code><button class="quiet close-trial" type="button">Close</button></div>
+    {% include "sample-site.html" with day="Saturday" %}
+  </dialog>
+  {% endif %}
+</article>

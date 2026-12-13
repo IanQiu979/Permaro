@@ -1,0 +1,8 @@
+<span class="account-photo" aria-hidden="true">
+  <img alt="" {% if request.user.profile_photo.png_base64 %}src="data:image/png;base64,{{ request.user.profile_photo.png_base64 }}"{% else %}hidden{% endif %}>
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <circle cx="12" cy="12" r="10" fill="currentColor" fill-opacity=".09"/>
+          <circle cx="12" cy="9" r="3"/>
+          <path d="M5.8 19.4a6.5 6.5 0 0 1 12.4 0"/>
+        </svg>
+</span>

@@ -1,0 +1,66 @@
+<section id="how" class="chapter release-tour" aria-labelledby="how-title">
+  <div class="kicker">How it works · Sample project</div>
+  <h2 id="how-title">One link. Every revision.</h2>
+  <article class="tour-step">
+    <div class="step-copy"><span>01</span><h3>Stage privately</h3>
+      <p>Upload a replacement PDF or a static site folder. For a quick website update, edit the live copy of <code>index.html</code> and save a new draft.</p>
+    </div>
+    <div class="tour-panel">
+      <div class="input-pair">
+        <div><b>PDF file</b><div><span>Choose file</span> walk.pdf</div></div>
+        <div><b>Website folder</b><div><span>Choose folder</span> city-trails/</div><small>index.html at the root</small></div>
+      </div>
+      <div class="tour-rule">▾ &nbsp; Edit website</div>
+      <div class="tour-duo">
+        <div class="tour-code"><span>index.html</span><code>&lt;h1&gt;<br>Community Walk:<br><em>Sunday</em><br>&lt;/h1&gt;</code></div>
+        {% include "sample-site.html" with day="Sunday" %}
+      </div>
+      <span class="ui-action mint-action">Save as private draft</span>
+    </div>
+  </article>
+  <article class="tour-step">
+    <div class="step-copy"><span>02</span><h3>Review the exact version</h3>
+      <p>Compare PDF pages and download the draft for review. For websites, browse the pages and check the folder contents before marking the site as reviewed.</p>
+    </div>
+    <div class="tour-review">
+      <div class="tour-panel">
+        <b>Compare with live</b>
+        <div class="tour-duo tour-paper">
+          <div>Live now · v1<img src="/design/guides/v1-1.png" loading="lazy" alt="Saturday PDF"></div>
+          <div>Private draft · v2<img src="/design/guides/v2-1.png" loading="lazy" alt="Sunday PDF"></div>
+        </div>
+        <span class="ui-action">Download for review</span>
+      </div>
+      <div class="tour-panel">
+        <div class="tour-select">index.html <span>⌄</span></div>
+        {% include "sample-site.html" with day="Sunday" %}
+        <b>Release details</b>
+        <div class="tour-files"><code>index.html</code><code>route.html</code><code>style.css</code><code>assets/hills.png</code></div>
+        <span class="ui-action">Mark as reviewed</span>
+      </div>
+    </div>
+  </article>
+  <article class="approval-scene">
+    <div class="step-copy"><span>03</span><h3>Approved, still private.</h3>
+      <p>Approval covers the exact PDF or every file and path in the website folder.</p>
+    </div>
+    <div class="approval-banner"><b>✓ &nbsp; Approved v2</b> Only Publish changes what readers see.</div>
+    <div class="tour-duo">
+      <div><div class="mini-heading"><b>Live now</b><span>Live v1</span></div>
+        {% include "sample-site.html" with day="Saturday" %}<small>Readers still see Saturday.</small></div>
+      <div><div class="mini-heading"><b>Private draft</b><span>Approved v2</span></div>
+        {% include "sample-site.html" with day="Sunday" %}<small>Only the review team sees Sunday.</small></div>
+    </div>
+  </article>
+  <article class="tour-step">
+    <div class="step-copy"><span>04</span><h3>Publish at the same link</h3>
+      <p>A publisher clicks Publish. Permaro checks the approval against the exact contents. If verification fails, the previous version stays live.</p>
+    </div>
+    <div class="tour-panel final-scene">
+      <div class="tour-publish"><span>Saturday · v1</span><span class="ui-action mint-action">Publish v2<svg aria-hidden="true" width="23" height="26" viewBox="0 0 23 26"><path d="M2 2 21 14 13 15 18 22 14 25 9 17 3 23Z" fill="white" stroke="#111" stroke-width="2"/></svg></span><span>→ Live now · v2</span></div>
+      <div class="tour-address">/community-walk/</div>
+      {% include "sample-site.html" with day="Sunday" %}
+      <small>Same link · Sunday is now live.</small>
+    </div>
+  </article>
+</section>

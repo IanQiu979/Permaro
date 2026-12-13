@@ -1,0 +1,27 @@
+<dialog id="comparison" aria-labelledby="comparison-title">
+  <div class="compare-head">
+    <div><h2 id="comparison-title">Compare versions</h2><p>{{ p.name }} · Visual comparison only</p></div>
+    <button class="quiet" id="dismiss" type="button" aria-label="Close comparison">Close <span aria-hidden="true">×</span></button>
+  </div>
+  <div class="pager" role="group" aria-label="Page selection">
+    <button type="button" class="quiet" id="previous" aria-label="Previous page">‹</button>
+    <label>Page <input type="number" min="1" value="1" id="page-number" inputmode="numeric"></label>
+    <span id="page-total" aria-live="polite"></span>
+    <button type="button" class="quiet" id="next" aria-label="Next page">›</button>
+  </div>
+  <div class="switch-side" role="group" aria-label="Visible version">
+    <button type="button" data-show="live" aria-pressed="true">Live · v{{ p.live }}</button>
+    <button type="button" data-show="draft" aria-pressed="false">Draft · v{{ v.number }}</button>
+  </div>
+  <div class="sheets" data-visible="live">
+    <section data-side="live">
+      <div class="bar"><h3>Live · v{{ p.live }}</h3><span class="badge Published">Published</span></div>
+      <div class="page-image"><span class="page-message" aria-live="polite"></span></div>
+    </section>
+    <section data-side="draft">
+      <div class="bar"><h3>Draft · v{{ v.number }}</h3><span class="badge">{% if v.signature %}Approved{% else %}Needs review{% endif %}</span></div>
+      <div class="page-image"><span class="page-message" aria-live="polite"></span></div>
+    </section>
+  </div>
+  <small>Previews don’t count as review. Close this view and use Download for review before approving.</small>
+</dialog>

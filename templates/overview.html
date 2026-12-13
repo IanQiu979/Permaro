@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Only what you approve goes live{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="lead">
+    <div class="kicker"><i></i> Invite-only beta</div>
+    <h1>Only what you<br>approve goes live<span>.</span></h1>
+    <p>The event moves to Sunday. The QR code is already printed. Update the PDF or website behind the same link, and publish only the version your team approved.</p>
+    <div class="pair"><a class="cta" href="#demo">Try both demos <span aria-hidden="true">↓</span></a>
+      <a class="secondary" href="#how">How it works <span aria-hidden="true">↗</span></a></div>
+  </div>
+  <div class="visual">{% include "gate.html" %}</div>
+</section>
+<section id="demo" class="chapter trials" aria-labelledby="demo-heading">
+  <div class="demo-intro"><h2 id="demo-heading">Try Permaro</h2><p>Two independent samples. No sign-in, downloads or public links.</p></div>
+  <noscript>Enable JavaScript to try the sample releases.</noscript>
+  <div class="trial-grid">
+    {% include "simulation.html" with kind="pdf" %}
+    {% include "simulation.html" with kind="website" %}
+  </div>
+</section>
+{% include "tour.html" %}
+<section id="faq" class="chapter split">
+  <div><div class="kicker">FAQ</div><h2>Before you share.</h2></div>
+  <div class="answers">
+    <details><summary>Who can open the link?</summary><p>Anyone with the link can download the live PDF or browse the published site without signing in. They can forward the link or keep copies. Drafts and previous versions are unavailable through that link.</p></details>
+    <details><summary>When does the link work?</summary><p>Each project gets a permanent link when you create it. Readers can use it after the first successful publication. Replacing a draft or approving a version leaves the live link unchanged.</p></details>
+    <details><summary>Who can review and publish?</summary><p>Owners, editors and reviewers can review and approve. Owners, editors and publishers can publish. Publishers without review access cannot see private previews.</p></details>
+    <details><summary>Can I edit a PDF or website?</summary><p>Edit imported PDFs in another tool and upload a replacement. Quick Edit is a sample only. For a live website, Edit website changes index.html and saves a new private draft. Upload the folder again to change other files.</p></details>
+    <details><summary>What happens if I replace a draft?</summary><p>The replacement needs its own approval, even with the same filename. The current version stays live until publication succeeds.</p></details>
+    <details><summary>Can I approve my own upload?</summary><p>Yes, if your role permits review. The owner can require a different reviewer for everyone, including the owner. A rule change clears pending approval.</p></details>
+    <details><summary>Does approval mean the content is safe?</summary><p>No. Approval identifies the reviewed version. It does not scan for malware or check whether the content is accurate.</p></details>
+    <details><summary>Which files can I upload?</summary><p>Choose an unencrypted PDF with at least one page or a static folder with index.html at the root. Each upload can be up to 10 MiB.</p></details>
+    <details><summary>What can my website run?</summary><p>Permaro displays static HTML, CSS and local PNG, JPEG, GIF or WebP images. No JavaScript, external requests, active forms, build commands or server code. Use up to 100 files with each HTML and CSS file at most 1 MiB.</p></details>
+    <details><summary>How do I join the beta?</summary><p>Access is invite-only. Ask the beta operator for an account. If you already have one, <a href="/login/">sign in</a>.</p></details>
+  </div>
+</section>
+
+<script src="/design/gate.js" defer></script>
+{% endblock %}

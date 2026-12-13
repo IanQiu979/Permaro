@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Review PDFs and static websites privately. Publish approved versions at one permanent link.">
+  <title>{% block title %}PDF and website releases{% endblock %} · Permaro</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/design/site.css">
+  <link rel="stylesheet" href="/design/release.css">
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="{% if marketing %}site{% elif request.user.is_authenticated %}app{% else %}auth{% endif %}">
+<a class="skip" href="#main">Skip to content</a>
+<header id="top">
+  <nav aria-label="Main">
+  <button id="settings-tab" aria-expanded="false" aria-controls="settings-panel" aria-label="{% if p and m %}Project menu{% else %}Menu{% endif %}" title="{% if p and m %}Project menu{% else %}Menu{% endif %}">
+    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>
+  </button>
+    {% include "brand.html" %}
+    {% if marketing %}
+      <div class="navlinks">
+        <a href="{% if not samples %}/overview/{% endif %}#demo">Demos</a>
+        <a href="{% if not samples %}/overview/{% endif %}#how">How it works</a>
+        <a href="{% if not samples %}/overview/{% endif %}#faq">FAQ</a>
+        <a href="/about/">About</a>
+      </div>
+      {% if request.user.is_authenticated %}<a class="cta compact" href="/">Projects <span aria-hidden="true">↗</span></a>
+      {% else %}<a class="cta compact" href="/login/">Sign in <span aria-hidden="true">↗</span></a>{% endif %}
+    {% elif request.user.is_authenticated %}
+      {% if not p or not m %}<a class="projects" href="/">Projects</a>{% endif %}
+      <span class="identity">
+        {% include "avatar.html" %}<span>{{ request.user }}</span>
+      </span>
+      {% if p and m %}
+        <a class="return-projects" href="/">Back to projects</a>
+      {% endif %}
+    {% else %}
+      <a href="/overview/" class="back">Back to site</a>
+    {% endif %}
+  </nav>
+</header>
+{% include "sidebar.html" %}
+<main id="main">{% block content %}{% endblock %}</main>
+{% if marketing %}
+<footer>{% include "brand.html" %}<a href="/about/">About</a><a href="{% if not samples %}/overview/{% endif %}#faq">FAQ</a>
+{% if request.user.is_authenticated %}<a href="/">Projects</a>{% else %}<a href="/login/">Sign in</a>{% endif %}
+<span>Invite-only beta</span></footer>
+{% endif %}
+<script>
+{% include "sidebar-script.html" %}
+{% if request.user.is_authenticated %}{% include "photo-script.html" %}{% endif %}
+(() => {
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  let frame;
+  const stop = () => cancelAnimationFrame(frame);
+  for (const event of ["wheel", "touchstart", "pointerdown", "keydown", "popstate"]) {
+    window.addEventListener(event, stop, { passive: true });
+  }
+  document.addEventListener("click", event => {
+    const link = event.target.closest('a[href^="#"]');
+    if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey ||
+        event.ctrlKey || event.shiftKey || event.altKey || reduced.matches) return;
+    const target = document.getElementById(link.hash.slice(1));
+    if (!target) return;
+    event.preventDefault();
+    stop();
+    const start = scrollY;
+    const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+    const limit = document.documentElement.scrollHeight - innerHeight;
+    const end = Math.max(0, Math.min(limit, start + target.getBoundingClientRect().top - margin));
+    if (location.hash !== link.hash) history.pushState(null, "", link.hash);
+    if (!target.hasAttribute("tabindex")) {
+      target.tabIndex = -1;
+      target.addEventListener("blur", () => target.removeAttribute("tabindex"), { once: true });
+    }
+    target.focus({ preventScroll: true });
+    const began = performance.now();
+    function step(now) {
+      const t = Math.min(1, Math.max(0, (now - began) / 240));
+      scrollTo(0, start + (end - start) * (1 - (1 - t) ** 3));
+      if (t < 1) frame = requestAnimationFrame(step);
+    }
+    frame = requestAnimationFrame(step);
+  });
+})();
+</script>
+</body>
+</html>

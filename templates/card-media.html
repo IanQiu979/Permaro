@@ -1,0 +1,5 @@
+{% if project.kind == 'website' %}
+  <iframe sandbox referrerpolicy="no-referrer" title="{{ side|capfirst }} website v{{ number }}" src="{% url 'site-frame' project.pk side number fingerprint 'index.html' %}"></iframe>
+{% else %}
+  <img alt="{{ side|capfirst }} PDF v{{ number }}, page 1" src="{% url 'preview' project.pk side number fingerprint 1 %}">
+{% endif %}

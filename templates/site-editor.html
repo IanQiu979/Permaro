@@ -1,0 +1,20 @@
+<details class="source-editor">
+  <summary>Edit website</summary>
+  <form method="post" action="save-site/">
+    {% include "fields.html" %}
+    <input type="hidden" name="source" value="{{ p.checksum }}">
+    <input type="hidden" name="live" value="{{ p.live }}">
+    <input type="hidden" name="approved" value="{% if v.signature %}1{% else %}0{% endif %}">
+    <p>Editing a copy of live v{{ p.live }} · Only index.html changes. Styles, images and other pages carry over from live.</p>
+    <div class="source-grid">
+      <div><label for="site-source">index.html</label>
+      <textarea id="site-source" name="html" required spellcheck="false" autocorrect="off" autocapitalize="off">{{ source }}</textarea></div>
+      <div><span>Unsaved preview</span><iframe name="source-preview" sandbox title="Unsaved website preview"></iframe></div>
+    </div>
+    {% if v %}<label class="overwrite"><input type="checkbox" name="replace" value="{{ v.number }}" required> Replace private v{{ v.number }} by {{ v.uploader }}. This discards its changes and requires fresh approval.</label>{% endif %}
+    <div class="actions">
+      <button type="submit" formaction="site-preview/" formtarget="source-preview" formnovalidate class="quiet">Preview changes</button>
+      <button type="submit">Save as private draft</button>
+    </div>
+  </form>
+</details>

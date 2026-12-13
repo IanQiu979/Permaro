@@ -1,0 +1,1 @@
+{% csrf_token %}<input type="hidden" name="epoch" value="{{ p.epoch }}"><input type="hidden" name="version" value="{{ v.number|default:p.live }}"><input type="hidden" name="digest" value="{{ v.digest }}">

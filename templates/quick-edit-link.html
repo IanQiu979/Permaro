@@ -1,0 +1,4 @@
+<a class="quick-demo{% if drawer %} drawer-link{% endif %}" {% if p and m and not drawer %}href="{% url 'quick-edit-demo' %}#editor" target="_blank" rel="noopener noreferrer" title="Open the sample editor in a new tab"{% else %}href="{% url 'walkthrough' %}" title="Try the sample walkthrough"{% endif %}>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5 4 4M4 20l4-1L21 6a2.8 2.8 0 0 0-4-4L4 15l-1 6Z M13 20h8"/></svg>
+  Quick Edit <small>Sample ↗</small>
+</a>

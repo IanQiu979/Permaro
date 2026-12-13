@@ -1,0 +1,71 @@
+(() => {
+  const byId = id => document.getElementById(id);
+  const settings = byId("settings");
+  const tab = byId("settings-tab");
+  const panel = byId("settings-panel");
+  const home = byId("drawer-home");
+  const back = byId("drawer-back");
+  let pinned = false;
+  let lastSection;
+  function section(id) {
+    home.hidden = Boolean(id);
+    back.hidden = !id;
+    for (const page of panel.querySelectorAll("section"))
+      page.hidden = page.id !== id;
+    panel.scrollTop = 0;
+  }
+  function showMenu(pin) {
+    pinned = pin;
+    panel.hidden = false;
+    tab.setAttribute("aria-expanded", "true");
+    if (pin) byId("close-settings").focus({preventScroll:true});
+  }
+  function hideMenu(restoreFocus = false) {
+    pinned = false;
+    panel.hidden = true;
+    tab.setAttribute("aria-expanded", "false");
+    section(null);
+    if (restoreFocus) tab.focus({ preventScroll: true });
+  }
+  document.addEventListener("pointermove", (event) => {
+    if (
+      event.pointerType !== "mouse" ||
+      pinned ||
+      document.querySelector("dialog[open]")
+    )
+      return;
+    if (panel.hidden) {
+      if (event.clientX <= 28 && !tab.contains(event.target)) showMenu(false);
+    } else if (event.clientX > panel.offsetWidth) hideMenu();
+  });
+  panel.addEventListener("pointerdown", () => (pinned = true));
+  panel.addEventListener("focusin", () => (pinned = true));
+  tab.onclick = () => pinned ? hideMenu(true) : showMenu(true);
+  byId("close-settings").onclick = () => hideMenu(true);
+  for (const button of home.querySelectorAll("[data-section]")) {
+    button.onclick = () => {
+      lastSection = button;
+      section(button.dataset.section);
+      back.focus({ preventScroll: true });
+    };
+  }
+  if (location.hash === "#settings" && byId("rules")) {
+    showMenu(true);
+    home.querySelector('[data-section="rules"]').click();
+    history.replaceState(null, "", location.pathname + location.search);
+  }
+  back.onclick = () => {
+    section(null);
+    lastSection.focus();
+  };
+  for (const link of home.querySelectorAll('a[href^="#"]'))
+    link.onclick = () => hideMenu();
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !panel.hidden) hideMenu(true);
+  });
+  for (const type of ["pointerdown", "focusin"]) {
+    document.addEventListener(type, (event) => {
+      if (!panel.hidden && !tab.contains(event.target) && !settings.contains(event.target)) hideMenu();
+    });
+  }
+})();
